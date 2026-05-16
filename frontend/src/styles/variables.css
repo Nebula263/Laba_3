@@ -1,0 +1,31 @@
+:root {
+  --color-text-primary: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-text-on-dark: #f9fafb;
+  --color-text-hero: #e5e7eb;
+  --color-text-label: #334155;
+  --color-text-outline: #374151;
+
+  --color-bg-page: #f3f4f6;
+  --color-bg-surface: #ffffff;
+  --color-bg-header: rgba(255, 255, 255, 0.94);
+  --color-bg-hover: #e5e7eb;
+  --color-bg-dark: #111827;
+  --color-bg-modal-backdrop: rgba(15, 23, 42, 0.55);
+  --color-bg-hero-overlay-start: rgba(0, 0, 0, 0.5);
+  --color-bg-hero-overlay-end: rgba(0, 0, 0, 0.7);
+
+  --color-border: #e5e7eb;
+  --color-border-input: #cbd5e1;
+  --color-border-muted: #d1d5db;
+
+  --color-accent: #ef4444;
+  --color-accent-orange: #f97316;
+  --color-accent-gradient: linear-gradient(135deg, var(--color-accent-orange), var(--color-accent));
+
+  --color-shadow-card: rgba(15, 23, 42, 0.06);
+  --color-shadow-primary: rgba(239, 68, 68, 0.35);
+  --color-shadow-primary-hover: rgba(239, 68, 68, 0.4);
+  --color-shadow-modal: rgba(15, 23, 42, 0.35);
+}

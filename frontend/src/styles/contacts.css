@@ -1,0 +1,29 @@
+/* Карточка формы обратной связи */
+.form {
+  background: var(--color-bg-surface);
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px var(--color-shadow-card);
+}
+
+.form input,
+.form textarea {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-muted);
+  font: inherit;
+  resize: vertical;
+}
+
+.form__message {
+  font-size: 13px;
+  min-height: 18px;
+}
+
+.form__message--success {
+  color: #059669;
+}
+
+.form__message--error {
+  color: var(--color-accent);
+}

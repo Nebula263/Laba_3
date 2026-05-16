@@ -1,0 +1,9 @@
+/* Список услуг компании */
+.list {
+  padding-left: 18px;
+}
+
+.list li {
+  margin-bottom: 6px;
+}
+

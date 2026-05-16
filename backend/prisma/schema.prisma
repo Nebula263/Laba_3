@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  slug     String    @unique @db.VarChar(32)
+  title    String    @db.VarChar(128)
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  description String
+  priceRub    Int      @map("price_rub")
+  categoryId  Int      @map("category_id")
+  category    Category @relation(fields: [categoryId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@map("products")
+}
+
+model Consultation {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(255)
+  phone     String   @db.VarChar(64)
+  car       String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("consultations")
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(255)
+  email     String   @db.VarChar(255)
+  message   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("contact_messages")
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  username     String @unique @db.VarChar(64)
+  passwordHash String @map("password_hash") @db.VarChar(255)
+  role         String @default("user") @db.VarChar(32)
+
+  @@map("users")
+}
