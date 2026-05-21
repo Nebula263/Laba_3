@@ -1,5 +1,25 @@
 import { useState } from "react";
 import { api } from "../api";
+import HeroSection from "../components/home/HeroSection";
+import ConsultationModal from "../components/home/ConsultationModal";
+import { Message } from "../components/ui";
+
+const FEATURES = [
+  {
+    title: "Профессиональная установка",
+    description:
+      "Опытные мастера с сертификацией по установке акустических систем любой сложности.",
+  },
+  {
+    title: "Гарантия качества",
+    description:
+      "Официальные поставки оборудования и расширенная гарантия на выполненные работы.",
+  },
+  {
+    title: "Индивидуальный подход",
+    description: "Подбор решений под ваш автомобиль и музыкальные предпочтения.",
+  },
+];
 
 export default function Home() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,27 +49,11 @@ export default function Home() {
   return (
     <>
       <main>
-        <section className="hero">
-          <div className="hero__overlay" />
-          <div className="container hero__content">
-            <h1>Наш магазин — Ваш Автозвук!</h1>
-            <p>
-              Погрузитесь в мир кристально чистого звука: премиальные аудиосистемы для
-              вашего автомобиля, которые превратят каждую поездку в музыкальное путешествие.
-            </p>
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={() => setModalOpen(true)}
-            >
-              Записаться на консультацию
-            </button>
-          </div>
-        </section>
+        <HeroSection onConsultationClick={() => setModalOpen(true)} />
 
         {message && (
           <div className="container" style={{ marginTop: "1rem" }}>
-            <p className={`form__message form__message--${message.type}`}>{message.text}</p>
+            <Message message={message} />
           </div>
         )}
 
@@ -57,75 +61,26 @@ export default function Home() {
           <div className="container">
             <h2>Почему выбирают нас</h2>
             <div className="features">
-              <div className="feature-card">
-                <h3>Профессиональная установка</h3>
-                <p>
-                  Опытные мастера с сертификацией по установке акустических систем любой
-                  сложности.
-                </p>
-              </div>
-              <div className="feature-card">
-                <h3>Гарантия качества</h3>
-                <p>
-                  Официальные поставки оборудования и расширенная гарантия на выполненные
-                  работы.
-                </p>
-              </div>
-              <div className="feature-card">
-                <h3>Индивидуальный подход</h3>
-                <p>Подбор решений под ваш автомобиль и музыкальные предпочтения.</p>
-              </div>
+              {FEATURES.map((feature) => (
+                <div key={feature.title} className="feature-card">
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
       </main>
 
-      <div className={`modal${modalOpen ? " modal--open" : ""}`} aria-hidden={!modalOpen}>
-        <div className="modal__backdrop" onClick={() => setModalOpen(false)} />
-        <div className="modal__dialog">
-          <button type="button" className="modal__close" onClick={() => setModalOpen(false)}>
-            &times;
-          </button>
-          <h2>Запись на консультацию</h2>
-          <form className="form" onSubmit={handleSubmit}>
-            <div className="form__field">
-              <label htmlFor="name">Имя</label>
-              <input
-                type="text"
-                id="name"
-                maxLength={255}
-                required
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            </div>
-            <div className="form__field">
-              <label htmlFor="phone">Телефон</label>
-              <input
-                type="tel"
-                id="phone"
-                maxLength={64}
-                required
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-            </div>
-            <div className="form__field">
-              <label htmlFor="car">Марка автомобиля</label>
-              <input
-                type="text"
-                id="car"
-                maxLength={255}
-                value={form.car}
-                onChange={(e) => setForm({ ...form, car: e.target.value })}
-              />
-            </div>
-            <button type="submit" className="btn btn--primary" disabled={submitting}>
-              {submitting ? "Отправка…" : "Отправить заявку"}
-            </button>
-          </form>
-        </div>
-      </div>
+      <ConsultationModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        form={form}
+        onFormChange={setForm}
+        onSubmit={handleSubmit}
+        submitting={submitting}
+        message={message}
+      />
     </>
   );
 }
