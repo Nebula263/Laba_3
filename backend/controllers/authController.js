@@ -1,35 +1,13 @@
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-const { sanitizeText } = require("../lib/sanitize");
-const userModel = require("../models/user");
+const { ErrorResponseDTO } = require("../dto");
 
-function createAuthController({ jwtConfig }) {
+function createAuthController({ authService }) {
   async function login(req, res, next) {
     try {
-      const username = sanitizeText(req.body.username, 64);
-      const password = sanitizeText(req.body.password, 128);
-
-      if (!username || !password) {
-        return res.status(400).json({ error: "Укажите логин и пароль" });
+      const result = await authService.login(req.body.username, req.body.password);
+      if (!result.ok) {
+        return res.status(result.status).json(new ErrorResponseDTO(result.message).toJSON());
       }
-
-      const user = await userModel.findByUsername(username);
-      if (!user) {
-        return res.status(401).json({ error: "Неверный логин или пароль" });
-      }
-
-      const valid = await bcrypt.compare(password, user.passwordHash);
-      if (!valid) {
-        return res.status(401).json({ error: "Неверный логин или пароль" });
-      }
-
-      const token = jwt.sign(
-        { sub: user.id, username: user.username, role: user.role },
-        jwtConfig.secret,
-        { expiresIn: jwtConfig.expiresIn }
-      );
-
-      res.json({ token, username: user.username, role: user.role });
+      res.json(result.dto.toJSON());
     } catch (e) {
       next(e);
     }

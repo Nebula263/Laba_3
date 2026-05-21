@@ -1,6 +1,15 @@
-const bcrypt = require("bcryptjs");
 const { prisma } = require("./prisma");
-const userModel = require("../models/user");
+const { UserRepository } = require("../repositories/userRepository");
+const { AuthService } = require("../services/authService");
+const { ValidationService } = require("../services/validationService");
+const { getConfig } = require("../config");
+
+const userRepository = new UserRepository({ prisma });
+const authService = new AuthService({
+  jwtConfig: getConfig().jwt,
+  userRepository,
+  validationService: new ValidationService(),
+});
 
 async function seedDb() {
   await prisma.category.createMany({
@@ -51,11 +60,11 @@ async function seedDb() {
 
   const adminUsername = process.env.ADMIN_USERNAME || "admin";
   const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
-  const existingAdmin = await userModel.findByUsername(adminUsername);
+  const existingAdmin = await userRepository.findByUsername(adminUsername);
 
   if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash(adminPassword, 10);
-    await userModel.create({ username: adminUsername, passwordHash, role: "admin" });
+    const passwordHash = await authService.hashPassword(adminPassword);
+    await userRepository.create({ username: adminUsername, passwordHash, role: "admin" });
   }
 }
 

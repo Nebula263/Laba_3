@@ -1,20 +1,22 @@
 const { execSync } = require("child_process");
+const path = require("path");
 const { seedDb } = require("../infrastructure/seed");
 const { createLogger } = require("../infrastructure/logger");
 
 const logger = createLogger();
+const prismaCli = path.join(__dirname, "..", "node_modules", "prisma", "build", "index.js");
 
-function run(command) {
-  execSync(command, { stdio: "inherit" });
+function runPrisma(args) {
+  execSync(`node "${prismaCli}" ${args}`, { stdio: "inherit" });
 }
 
 async function migrate() {
   try {
-    run("npx prisma migrate deploy");
+    runPrisma("migrate deploy");
   } catch {
     logger.info("Существующая БД: применяем baseline для начальной миграции");
-    run("npx prisma migrate resolve --applied 20260515120000_init");
-    run("npx prisma migrate deploy");
+    runPrisma("migrate resolve --applied 20260515120000_init");
+    runPrisma("migrate deploy");
   }
 }
 

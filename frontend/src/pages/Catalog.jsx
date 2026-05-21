@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import ProductsGrid from "../components/catalog/ProductsGrid";
+import { ErrorBanner, Spinner } from "../components/ui";
 import "../styles/catalog.css";
 
 const FILTERS = [
@@ -23,18 +25,7 @@ export default function Catalog() {
       .finally(() => setLoading(false));
   }, []);
 
-  const visible = products.filter(
-    (p) => filter === "all" || p.category === filter
-  );
-
-  function handleAdd(btn) {
-    btn.textContent = "Добавлено ✓";
-    btn.disabled = true;
-    setTimeout(() => {
-      btn.textContent = "Добавить к заявке";
-      btn.disabled = false;
-    }, 2000);
-  }
+  const visible = products.filter((p) => filter === "all" || p.category === filter);
 
   return (
     <main className="section">
@@ -47,9 +38,7 @@ export default function Catalog() {
             <button
               key={f.id}
               type="button"
-              className={`btn btn--outline filter-btn${
-                filter === f.id ? " filter-btn--active" : ""
-              }`}
+              className={`btn btn--outline filter-btn${filter === f.id ? " filter-btn--active" : ""}`}
               onClick={() => setFilter(f.id)}
             >
               {f.label}
@@ -57,27 +46,9 @@ export default function Catalog() {
           ))}
         </div>
 
-        {loading && <p>Загрузка…</p>}
-        {error && <p className="form__message form__message--error">{error}</p>}
-
-        <div className="products">
-          {visible.map((p) => (
-            <article key={p.id} className="product-card" data-category={p.category}>
-              <h2>{p.name}</h2>
-              <p>{p.description}</p>
-              <p className="product-card__price">
-                {p.price_rub.toLocaleString("ru-RU")} ₽
-              </p>
-              <button
-                type="button"
-                className="btn btn--primary product-card__btn"
-                onClick={(e) => handleAdd(e.currentTarget)}
-              >
-                Добавить к заявке
-              </button>
-            </article>
-          ))}
-        </div>
+        {loading && <Spinner />}
+        {error && <ErrorBanner message={error} />}
+        {!loading && !error && <ProductsGrid products={visible} />}
       </div>
     </main>
   );

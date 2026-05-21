@@ -6,30 +6,20 @@ function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
 
-function getRole() {
-  return localStorage.getItem(ROLE_KEY);
-}
-
 export function setToken(token, role = null) {
   if (token) {
     localStorage.setItem(TOKEN_KEY, token);
     if (role) {
       localStorage.setItem(ROLE_KEY, role);
     }
-    console.log("Token saved to localStorage");
   } else {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(ROLE_KEY);
-    console.log("Token removed from localStorage");
   }
 }
 
 export function isAuthenticated() {
   return Boolean(getToken());
-}
-
-export function isAdmin() {
-  return getRole() === "admin";
 }
 
 async function request(path, options = {}) {
@@ -41,17 +31,22 @@ async function request(path, options = {}) {
     const token = getToken();
     if (token) {
       headers.Authorization = `Bearer ${token}`;
-      console.log("Authorization header added for", path);
-    } else {
-      console.warn("No token available for authenticated request", path);
     }
   }
 
-  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  } catch {
+    throw new Error(
+      "Не удалось связаться с сервером. Запустите backend (порт 3000) или docker-compose up."
+    );
+  }
+
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || "Ошибка запроса");
+    throw new Error(data.error || `Ошибка запроса (${response.status})`);
   }
 
   return data;
@@ -65,7 +60,6 @@ export const api = {
     }),
 
   getProducts: () => request("/api/products"),
-  getCategories: () => request("/api/categories"),
 
   getAdminData: () => request("/api/admin/products", { auth: true }),
   createProduct: (body) =>
